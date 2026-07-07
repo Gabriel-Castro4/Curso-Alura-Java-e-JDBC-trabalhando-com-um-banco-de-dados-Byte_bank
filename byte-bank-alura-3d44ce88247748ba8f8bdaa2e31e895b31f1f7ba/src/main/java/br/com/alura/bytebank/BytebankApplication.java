@@ -5,17 +5,16 @@ import br.com.alura.bytebank.domain.cliente.DadosCadastroCliente;
 import br.com.alura.bytebank.domain.conta.ContaService;
 import br.com.alura.bytebank.domain.conta.DadosAberturaConta;
 
-import java.sql.SQLException;
 import java.util.Scanner;
 
 public class BytebankApplication {
 
     private static ContaService service = new ContaService();
-    private static Scanner teclado = new Scanner(System.in).useDelimiter("\n");
+    private static Scanner teclado = new Scanner(System.in);
 
     public static void main(String[] args) {
         var opcao = exibirMenu();
-        while (opcao != 7) {
+        while (opcao != 8) {
             try {
                 switch (opcao) {
                     case 1:
@@ -33,12 +32,22 @@ public class BytebankApplication {
                     case 5:
                         realizarSaque();
                         break;
-                    default:
+                    case 6:
                         realizarDeposito();
                         break;
+                    case 7:
+                        realizarTransferencia();
+                        break;
+                    default:
+                        System.out.println("Opção inválida!");
+                        break;
                 }
-            } catch (RegraDeNegocioException | SQLException e) {
-                System.out.println("Erro: " +e.getMessage());
+            } catch (RegraDeNegocioException e) {
+                System.out.println("Erro: " + e.getMessage());
+                System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu");
+                teclado.next();
+            } catch (Exception e) {
+                System.out.println("Erro inesperado: " + e.getMessage());
                 System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu");
                 teclado.next();
             }
@@ -46,32 +55,34 @@ public class BytebankApplication {
         }
 
         System.out.println("Finalizando a aplicação.");
+        teclado.close();
     }
 
     private static int exibirMenu() {
         System.out.println("""
-                BYTEBANK - ESCOLHA UMA OPÇÃO:
+                \nBYTEBANK - ESCOLHA UMA OPÇÃO:
                 1 - Listar contas abertas
                 2 - Abertura de conta
                 3 - Encerramento de conta
                 4 - Consultar saldo de uma conta
                 5 - Realizar saque em uma conta
                 6 - Realizar depósito em uma conta
-                7 - Sair
+                7 - Realizar transferência
+                8 - Sair
                 """);
         return teclado.nextInt();
     }
 
     private static void listarContas() {
-        System.out.println("Contas cadastradas:");
+        System.out.println("\nContas cadastradas:");
         var contas = service.listarContasAbertas();
-        contas.stream().forEach(System.out::println);
+        contas.forEach(System.out::println);
 
-        System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu principal");
+        System.out.println("\nPressione qualquer tecla e de ENTER para voltar ao menu principal");
         teclado.next();
     }
 
-    private static void abrirConta() throws SQLException {
+    private static void abrirConta() {
         System.out.println("Digite o número da conta:");
         var numeroDaConta = teclado.nextInt();
 
@@ -95,7 +106,7 @@ public class BytebankApplication {
         System.out.println("Digite o número da conta:");
         var numeroDaConta = teclado.nextInt();
 
-        service.encerrar(numeroDaConta);
+        service.encerrarLogico(numeroDaConta);
 
         System.out.println("Conta encerrada com sucesso!");
         System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu principal");
@@ -105,8 +116,9 @@ public class BytebankApplication {
     private static void consultarSaldo() {
         System.out.println("Digite o número da conta:");
         var numeroDaConta = teclado.nextInt();
+
         var saldo = service.consultarSaldo(numeroDaConta);
-        System.out.println("Saldo da conta: " +saldo);
+        System.out.println("Saldo da conta: R$ " + saldo);
 
         System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu principal");
         teclado.next();
@@ -120,6 +132,7 @@ public class BytebankApplication {
         var valor = teclado.nextBigDecimal();
 
         service.realizarSaque(numeroDaConta, valor);
+
         System.out.println("Saque realizado com sucesso!");
         System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu principal");
         teclado.next();
@@ -139,4 +152,19 @@ public class BytebankApplication {
         teclado.next();
     }
 
+    private static void realizarTransferencia() {
+        System.out.println("Digite a conta de origem: ");
+        var numeroDaContaDeOrigem = teclado.nextInt();
+
+        System.out.println("Digite a conta de destino: ");
+        var numeroDaContaDeDestino = teclado.nextInt();
+
+        System.out.println("Digite o valor a ser transferido:");
+        var valor = teclado.nextBigDecimal();
+
+        service.realizarTransferencia(numeroDaContaDeOrigem, numeroDaContaDeDestino, valor);
+        System.out.println("Transferência realizada com sucesso!");
+        System.out.println("Pressione qualquer tecla e de ENTER para voltar ao menu principal");
+        teclado.next();
+    }
 }

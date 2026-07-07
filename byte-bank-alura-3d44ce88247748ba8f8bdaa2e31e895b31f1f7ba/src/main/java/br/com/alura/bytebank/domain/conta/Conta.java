@@ -10,11 +10,13 @@ public class Conta {
     private Integer numero;
     private BigDecimal saldo;
     private Cliente titular;
+    private boolean estaAtiva ;
 
-    public Conta(Integer numero, Cliente titular) {
+    public Conta(Integer numero, BigDecimal saldo , Cliente titular, Boolean estaAtiva) {
         this.numero = numero;
         this.titular = titular;
-        this.saldo = BigDecimal.ZERO;
+        this.saldo = saldo;
+        this.estaAtiva = estaAtiva;
     }
 
     public boolean possuiSaldo() {
@@ -23,10 +25,6 @@ public class Conta {
 
     public void sacar(BigDecimal valor) {
         this.saldo = this.saldo.subtract(valor);
-    }
-
-    public void depositar(BigDecimal valor) {
-        this.saldo = this.saldo.add(valor);
     }
 
     @Override
@@ -63,4 +61,7 @@ public class Conta {
         return titular;
     }
 
+    public boolean isEstaAtiva() {
+        return estaAtiva;
+    }
 }
